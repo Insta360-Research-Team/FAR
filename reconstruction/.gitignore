@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+checkpoints/
+outputs/
+*.pt
+*.pth
+*.safetensors
+*.onnx
+.DS_Store

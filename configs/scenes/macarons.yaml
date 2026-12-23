@@ -1,0 +1,64 @@
+# FAR Macarons++ scene configuration (11 scenes).
+# Each scene lists only fixed facts: the official task box B (ENU, m; MAGICIAN official
+# evaluation box), the GT point cloud path (relative to repo root), the UE package name,
+# and 5 fixed starts (r1 = origin, r2-r5 = official box corners pulled 15% inward).
+# All planner parameters (rho / r / d_ret / free range / flight box) are derived from
+# official_box by scripts/far_params.py; to add a scene, add one block here.
+# Note: bridge starts are capped at 20 m above ground (r2/r4 stay at 88.6 m over high
+# ground; r3/r5 are lowered to ~11 m).
+---
+redeemer:
+  official_box: [-44.80, -20.52, -3.69, 19.47, 12.26, 38.95]
+  gt: benchmark_gt/redeemer/redeemer_gt_official.npz
+  package: redeemer
+  starts: [[0.0, 0.0, 20.0], [-39.98, -18.06, 38.42], [14.65, -18.06, 38.42], [14.65, 9.80, 38.42], [-39.98, 9.80, 38.42]]
+liberty:
+  official_box: [11.03, -24.40, 1.33, 60.12, 19.95, 86.24]
+  gt: benchmark_gt/liberty/liberty_gt_official.npz
+  package: liberty
+  starts: [[0.0, 0.0, 20.0], [14.71, -21.08, 85.21], [56.44, -21.08, 85.21], [56.44, 16.62, 85.21], [14.71, 16.62, 85.21]]
+pantheon:
+  official_box: [5.79, -38.39, -3.58, 112.11, 36.68, 44.33]
+  gt: benchmark_gt/pantheon/pantheon_gt_official.npz
+  package: pantheon
+  starts: [[0.0, 0.0, 20.0], [13.76, -32.76, 43.87], [104.14, -32.76, 43.87], [104.14, 31.05, 43.87], [13.76, 31.05, 43.87]]
+neuschwanstein:
+  official_box: [-20.66, -32.54, -24.15, 46.38, 121.75, 67.66]
+  gt: benchmark_gt/neuschwanstein/neuschwanstein_gt_official.npz
+  package: neuschwanstein
+  starts: [[-13.0, 0.0, 20.0], [-15.63, -20.97, 66.21], [41.35, -20.97, 66.21], [41.35, 110.18, 66.21], [-15.63, 110.18, 66.21]]
+alhambra:
+  official_box: [-101.78, 4.80, -25.07, 47.18, 141.88, 44.47]
+  gt: benchmark_gt/alhambra/alhambra_gt_official.npz
+  package: alhambra
+  starts: [[0.0, 0.0, 20.0], [-90.61, 15.08, 43.83], [36.01, 15.08, 43.83], [36.01, 131.60, 43.83], [-90.61, 131.60, 43.83]]
+pisa:
+  official_box: [-44.59, -82.25, -9.82, 47.58, 161.44, 55.20]
+  gt: benchmark_gt/pisa/pisa_gt_official.npz
+  package: pisa
+  starts: [[0.0, 0.0, 20.0], [-37.68, -63.98, 54.67], [40.66, -63.98, 54.67], [40.66, 143.16, 54.67], [-37.68, 143.16, 54.67]]
+fushimi:
+  official_box: [-83.62, -105.55, -7.95, 63.55, 14.94, 81.58]
+  gt: benchmark_gt/fushimi/fushimi_gt_official.npz
+  package: fushimi
+  starts: [[0.0, 0.0, 20.0], [-72.59, -96.51, 80.70], [52.51, -96.51, 80.70], [52.51, 5.90, 80.70], [-72.59, 5.90, 80.70]]
+dunnottar:
+  official_box: [-177.13, -109.52, -25.62, 160.78, 126.54, 28.85]
+  gt: benchmark_gt/dunnottar/dunnottar_gt_official.npz
+  package: dunnottar
+  starts: [[0.0, 0.0, 20.0], [-151.79, -91.81, 28.37], [135.44, -91.81, 28.37], [135.44, 108.84, 28.37], [-151.79, 108.84, 28.37]]
+colosseum:
+  official_box: [-113.59, -168.68, -21.01, 92.27, 91.01, 62.89]
+  gt: benchmark_gt/colosseum/colosseum_gt_official.npz
+  package: colosseum
+  starts: [[0.0, 0.0, 20.0], [-98.15, -149.21, 62.33], [76.83, -149.21, 62.33], [76.83, 71.53, 62.33], [-98.15, 71.53, 62.33]]
+eiffel:
+  official_box: [-77.62, 12.65, -12.14, 91.99, 184.79, 348.09]
+  gt: benchmark_gt/eiffel/eiffel_gt_official.npz
+  package: eiffel
+  starts: [[0.0, 0.0, 20.0], [-64.90, 25.56, 344.53], [79.27, 25.56, 344.53], [79.27, 171.88, 344.53], [-64.90, 171.88, 344.53]]
+bridge:
+  official_box: [-64.79, 30.15, -15.67, 140.80, 616.20, 89.68]
+  gt: benchmark_gt/bridge/bridge_gt_official.npz
+  package: bridge
+  starts: [[0.0, 0.0, 20.0], [-49.37, 74.10, 88.59], [125.38, 74.10, 10.91], [125.38, 572.24, 88.59], [-49.37, 572.24, 10.88]]

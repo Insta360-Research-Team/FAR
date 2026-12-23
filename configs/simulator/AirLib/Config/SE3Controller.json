@@ -1,0 +1,27 @@
+{
+    "SE3Controller": {
+        "Description": "Inner-loop SE3 controller gains for FAR physical flight.",
+        "Physical": {
+            "mass": 1.0,
+            "gravity": 9.81
+        },
+        "PositionControl": {
+            "kp_xy": 1.5,
+            "kd_xy": 2.0,
+            "kp_z": 3.0,
+            "kd_z": 2.5
+        },
+        "AttitudeControl": {
+            "kr": 4.0,
+            "kw": 0.3,
+            "kr_yaw": 0.6,
+            "kw_yaw": 0.2
+        },
+        "Limits": {
+            "max_thrust_ratio": 2.0,
+            "min_thrust_ratio": 0.1,
+            "max_accel_xy": 4.0,
+            "hover_throttle": 0.62
+        }
+    }
+}

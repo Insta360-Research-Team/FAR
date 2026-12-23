@@ -1,0 +1,13 @@
+{
+  "window_size": 4,
+  "metric_alignment": {
+    "min_baseline_m": 1.0,
+    "max_fit_depth_m": 200.0
+  },
+  "persistent_voxel_refinement": {
+    "voxel_size_m": 2.0,
+    "block_edge_m": 10.0,
+    "max_depth_m": 200.0,
+    "max_query_voxels": 150000
+  }
+}

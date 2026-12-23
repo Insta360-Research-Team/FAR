@@ -1,0 +1,53 @@
+FAR — file-level provenance and licensing
+=========================================
+
+1. Planning and simulation side
+   planning/recon_planner/, planning/airsim360_bridge/, planning/far_core/, scripts/, configs/,
+   docker/
+   Copyright (c) 2026 Insta360.  Distributed under the MIT License in the
+   repository-root LICENSE file.  The ROS package manifests under planning/ also declare MIT.
+
+2. Reconstruction side
+   reconstruction/
+   Derived from VGGT-Ω.  The backbone and depth decoder are redistributed
+   under the FAIR Noncommercial Research License v1 (see reconstruction/LICENSE).
+   Backbone files carry Meta copyright headers from VGGT-Ω/DINOv3; the DINOv3
+   License text and file-level attribution are in
+   reconstruction/third_party/DINOv3_LICENSE.md and
+   reconstruction/THIRD_PARTY_NOTICES.md.  The panoramic additions (spherical ray
+   adapter, metric alignment, persistent voxel refinement, the depth service in
+   reconstruction/far/) are released under the same FAIR-NC terms, as they are
+   inseparable from the licensed code.  The released checkpoints follow the
+   same noncommercial terms.  The MIT License in the repository root does not
+   apply to reconstruction/ or to the FAR checkpoint.
+
+3. Not bundled in this repository
+   - SphereGlue source and SIFT weights (https://github.com/vishalsharbidar/SphereGlue),
+     obtained separately under upstream's own license.
+   - SkySeg weights used for the optional sky mask (https://huggingface.co/JianyuanWang/skyseg),
+     obtained separately under upstream's own terms.
+   - The FAR checkpoint, including the VGGT-Ω backbone.
+   - Unreal Engine scene packages and the FAR simulator build.
+   See reconstruction/THIRD_PARTY_NOTICES.md for details.  No upstream weights or
+   third-party source are included in this repository.
+
+4. Evaluation data
+   benchmark_gt/<scene>/ contains ground-truth point clouds derived from the Macarons++
+   scenes, which are built from Sketchfab scans; see the upstream dataset terms.
+   benchmark_gt/far26/ contains self-produced surface point clouds sampled from the FAR26
+   UE5.8 scenes; the scene assets themselves remain under their own upstream terms and are
+   not licensed by the repository-root MIT License.  The GT arrays are not covered by the
+   planning-side MIT License; redistribution of the derived GT and of the scene packages is
+   governed by the upstream scene asset terms.
+
+5. Simulator Python client
+   planning/airsim360_pythonclient/ contains a runtime subset of the simulator Python
+   RPC client derived from Microsoft AirSim, Copyright (c) Microsoft Corporation,
+   distributed under the MIT License (see planning/airsim360_pythonclient/LICENSE).
+
+6. Scene packages and simulator runtime (not distributed in this repository)
+   Packaged Unreal Engine scenes and the FAR simulator build are not part of
+   this repository.  Such packages contain Unreal Engine runtime files (Epic Games)
+   and third-party scene assets/settings under their own licenses; when obtained
+   separately, those packages' own notices and license files govern them.  They are
+   not covered by the planning-side MIT License.

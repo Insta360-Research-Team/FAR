@@ -1,0 +1,25 @@
+{
+ "scene": "modular_neighborhood_pack",
+ "points": 100000,
+ "bbox_enu": [
+  -394.5,
+  -455.35,
+  -24.05,
+  391.25,
+  389.41,
+  23.91
+ ],
+ "ps_ue_cm": [
+  0.0,
+  0.0,
+  500.0
+ ],
+ "surface_area_m2": 7326501.194478478,
+ "z_range": [
+  -8.64847412109375,
+  23.909506677559772
+ ],
+ "n_unique_meshes": 229,
+ "n_instances": 67824,
+ "seconds": 1.0
+}

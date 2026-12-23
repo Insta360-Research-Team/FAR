@@ -1,0 +1,109 @@
+# FAR26 benchmark scene configuration (20 UE5.8 outdoor scenes).
+# Kept separate from macarons.yaml on purpose: this is an independent dataset.
+# official_box = calibrated task box B (ENU metres, mesh AABB - PlayerStart).
+# gt = self-made surface GT sampled on the UE render mesh; visibility_ratio = 1.0
+#      (no visibility-ratio correction by decision -> coverage is raw).
+# starts: r1 = PlayerStart column (z = min(box top + 15 m, box bottom + 0.7*RANGE);
+#         some scenes use a fixed 60 m scene fact),
+#         r2-r5 = box corners pulled 15% inward at box top + 15 m (above the roofline).
+---
+factory:
+  official_box: [-277.30, -235.80, -6.90, 172.41, 243.80, 32.52]
+  gt: benchmark_gt/far26/factory_gt_official.npz
+  package: factory
+  starts: [[0.00, 0.00, 47.52], [-243.57, -199.83, 47.52], [138.68, -199.83, 47.52], [138.68, 207.83, 47.52], [-243.57, 207.83, 47.52]]
+factory_exterior:
+  official_box: [-65.10, -105.25, -2.35, 50.25, 65.25, 24.10]
+  gt: benchmark_gt/far26/factory_exterior_gt_official.npz
+  package: factory_exterior
+  starts: [[0.00, 0.00, 39.10], [-56.45, -92.46, 39.10], [41.60, -92.46, 39.10], [41.60, 52.46, 39.10], [-56.45, 52.46, 39.10]]
+industrial_city:
+  official_box: [-92.79, -112.50, -4.80, 132.50, 112.50, 19.74]
+  gt: benchmark_gt/far26/industrial_city_gt_official.npz
+  package: industrial_city
+  starts: [[0.00, 0.00, 34.74], [-75.89, -95.62, 34.74], [115.60, -95.62, 34.74], [115.60, 95.62, 34.74], [-75.89, 95.62, 34.74]]
+industrial_harbour:
+  official_box: [-108.83, -130.98, -9.08, 43.24, 104.07, 40.52]
+  gt: benchmark_gt/far26/industrial_harbour_gt_official.npz
+  package: industrial_harbour
+  starts: [[0.00, 0.00, 55.52], [-97.42, -113.35, 55.52], [31.83, -113.35, 55.52], [31.83, 86.44, 55.52], [-97.42, 86.44, 55.52]]
+liberty_island:
+  official_box: [-150.50, -80.00, -8.16, 120.00, 80.00, 90.19]
+  gt: benchmark_gt/far26/liberty_island_gt_official.npz
+  package: liberty_island
+  starts: [[0.00, 0.00, 82.84], [-130.21, -68.00, 105.19], [99.71, -68.00, 105.19], [99.71, 68.00, 105.19], [-130.21, 68.00, 105.19]]
+military_airport:
+  official_box: [-188.71, -574.83, -4.13, 251.29, 385.17, 14.70]
+  gt: benchmark_gt/far26/military_airport_gt_official.npz
+  package: military_airport
+  starts: [[0.00, 0.00, 29.70], [-155.71, -502.83, 29.70], [218.29, -502.83, 29.70], [218.29, 313.17, 29.70], [-155.71, 313.17, 29.70]]
+newyork_city:
+  official_box: [-166.33, -308.13, -7.05, 213.12, 209.82, 144.29]
+  gt: benchmark_gt/far26/newyork_city_gt_official.npz
+  package: newyork_city
+  starts: [[0.00, 0.00, 83.95], [-137.87, -269.28, 159.29], [184.66, -269.28, 159.29], [184.66, 170.97, 159.29], [-137.87, 170.97, 159.29]]
+residential_houses:
+  official_box: [-277.83, -253.50, -2.23, 294.20, 346.50, 27.55]
+  gt: benchmark_gt/far26/residential_houses_gt_official.npz
+  package: residential_houses
+  starts: [[0.00, 0.00, 42.55], [-234.93, -208.50, 42.55], [251.30, -208.50, 42.55], [251.30, 301.50, 42.55], [-234.93, 301.50, 42.55]]
+nimikko_japanesecity:
+  official_box: [-426.14, -471.07, -8.41, 463.93, 632.43, 168.71]
+  gt: benchmark_gt/far26/nimikko_japanesecity_gt_official.npz
+  package: nimikko_japanesecity
+  starts: [[0.00, 0.00, 82.59], [-359.38, -388.31, 183.71], [397.17, -388.31, 183.71], [397.17, 549.67, 183.71], [-359.38, 549.67, 183.71]]
+old_factory:
+  official_box: [-34.42, -99.60, -10.90, 167.37, 114.79, 58.50]
+  gt: benchmark_gt/far26/old_factory_gt_official.npz
+  package: old_factory
+  starts: [[0.00, 0.00, 73.50], [-19.29, -83.52, 73.50], [152.24, -83.52, 73.50], [152.24, 98.71, 73.50], [-19.29, 98.71, 73.50]]
+modular_european_town:
+  official_box: [-129.99, -74.94, -12.06, 115.65, 135.10, 39.38]
+  gt: benchmark_gt/far26/modular_european_town_gt_official.npz
+  package: modular_european_town
+  starts: [[0.00, 0.00, 54.38], [-111.57, -59.19, 54.38], [97.23, -59.19, 54.38], [97.23, 119.35, 54.38], [-111.57, 119.35, 54.38]]
+rome:
+  official_box: [-206.04, -161.85, -12.00, 144.91, 113.22, 34.01]
+  gt: benchmark_gt/far26/rome_gt_official.npz
+  package: rome
+  starts: [[0.00, 0.00, 49.01], [-179.72, -141.22, 49.01], [118.59, -141.22, 49.01], [118.59, 92.59, 49.01], [-179.72, 92.59, 49.01]]
+modern_city_environment:
+  official_box: [-103.60, -118.20, -13.91, 96.40, 221.80, 132.04]
+  gt: benchmark_gt/far26/modern_city_environment_gt_official.npz
+  package: modern_city_environment
+  starts: [[0.00, 0.00, 77.09], [-88.60, -92.70, 147.04], [81.40, -92.70, 147.04], [81.40, 196.30, 147.04], [-88.60, 196.30, 147.04]]
+modern_hospital_leartes:
+  official_box: [-139.10, -271.80, -1.65, 260.80, 327.90, 63.78]
+  gt: benchmark_gt/far26/modern_hospital_leartes_gt_official.npz
+  package: modern_hospital_leartes
+  starts: [[0.00, 0.00, 78.78], [-109.11, -226.82, 78.78], [230.81, -226.82, 78.78], [230.81, 282.92, 78.78], [-109.11, 282.92, 78.78]]
+modular_neighborhood_pack:
+  official_box: [-394.50, -455.35, -24.05, 391.25, 389.41, 23.91]
+  gt: benchmark_gt/far26/modular_neighborhood_pack_gt_official.npz
+  package: modular_neighborhood_pack
+  starts: [[0.00, 0.00, 38.91], [-335.57, -391.99, 38.91], [332.32, -391.99, 38.91], [332.32, 326.05, 38.91], [-335.57, 326.05, 38.91]]
+madrid_street:
+  official_box: [-63.48, -117.61, -5.87, 70.21, 238.03, 24.42]
+  gt: benchmark_gt/far26/madrid_street_gt_official.npz
+  package: madrid_street
+  starts: [[0.00, 0.00, 39.42], [-53.45, -90.94, 39.42], [60.18, -90.94, 39.42], [60.18, 211.36, 39.42], [-53.45, 211.36, 39.42]]
+suburbs_citypack:
+  official_box: [-247.17, -268.25, -4.19, 196.58, 393.56, 23.00]
+  gt: benchmark_gt/far26/suburbs_citypack_gt_official.npz
+  package: suburbs_citypack
+  starts: [[0.00, 0.00, 38.00], [-213.89, -218.61, 38.00], [163.30, -218.61, 38.00], [163.30, 343.92, 38.00], [-213.89, 343.92, 38.00]]
+miami_beach:
+  official_box: [-288.63, -372.75, -22.80, 287.55, 474.52, 102.05]
+  gt: benchmark_gt/far26/miami_beach_gt_official.npz
+  package: miami_beach
+  starts: [[0.00, 0.00, 68.20], [-245.42, -309.20, 117.05], [244.34, -309.20, 117.05], [244.34, 410.97, 117.05], [-245.42, 410.97, 117.05]]
+seaside_town:
+  official_box: [-219.01, -361.48, -62.64, 380.99, 178.52, 207.77]
+  gt: benchmark_gt/far26/seaside_town_gt_official.npz
+  package: seaside_town
+  starts: [[0.00, 0.00, 60.00], [-174.01, -320.98, 60.00], [335.99, -320.98, 60.00], [335.99, 138.02, 60.00], [-174.01, 138.02, 60.00]]
+trainstation:
+  official_box: [-171.41, -525.13, -45.77, 212.33, 471.85, 255.00]
+  gt: benchmark_gt/far26/trainstation_gt_official.npz
+  package: trainstation
+  starts: [[0.00, 0.00, 60.00], [-142.63, -450.36, 60.00], [183.55, -450.36, 60.00], [183.55, 397.08, 60.00], [-142.63, 397.08, 60.00]]

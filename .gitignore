@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+planning/far_core/build/
+*.so
+.vscode/
+.idea/
+
+# reconstruction weights and runtime artefacts
+reconstruction/**/*.pt
+reconstruction/**/*.pth
+reconstruction/**/*.onnx
+reconstruction/third_party/*
+!reconstruction/third_party/DINOv3_LICENSE.md
+captures/
+delivery/
+*.npz.tmp
+
+# macOS resource forks, editor state, test caches
+._*
+.DS_Store
+.pytest_cache/

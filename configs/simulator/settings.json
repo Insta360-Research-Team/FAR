@@ -1,0 +1,19 @@
+{
+  "SettingsVersion": 1.2,
+  "SimMode": "Multirotor",
+  "PawnPaths": {
+    "DefaultQuadrotor": {
+      "PawnBP": "Class'/AirSim360/Blueprints/BP_Drone.BP_Drone_C'"
+    }
+  },
+  "RecordUIVisible": false,
+  "Vehicles": {
+    "SimpleFlight": {
+      "VehicleType": "SimpleFlight",
+      "ControllerType": "SE3",
+      "DefaultVehicleState": "Armed",
+      "X": 0, "Y": 0, "Z": -1.5,
+      "Pitch": -2, "Roll": 2, "Yaw": 0
+    }
+  }
+}

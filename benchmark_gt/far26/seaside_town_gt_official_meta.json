@@ -1,0 +1,35 @@
+{
+ "scene": "seaside_town",
+ "points": 61172,
+ "bbox_enu": [
+  -219.01,
+  -361.48,
+  -62.64,
+  380.99,
+  178.52,
+  207.77
+ ],
+ "ps_ue_cm": [
+  0.0,
+  -1130.0,
+  200.0
+ ],
+ "surface_area_m2": 837031.1777621986,
+ "z_range": [
+  -35.96441142177618,
+  166.38328609009616
+ ],
+ "n_unique_meshes": 218,
+ "n_instances": 2569,
+ "seconds": 0.5,
+ "excluded_water_plane": {
+  "mesh": "SM_Water_Plane1",
+  "actor": "LH_Water_Plane1",
+  "points": 38828,
+  "z_enu": -2.8338646,
+  "half_xy_m": [
+   270.0,
+   300.0
+  ]
+ }
+}

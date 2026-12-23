@@ -1,0 +1,413 @@
+<?xml version="1.0"?>
+<!--
+  plan_d_airsim360.launch — end-to-end FAR startup (teleport/freeze mode).
+
+  Nodes: pano_bridge (→ /registered_scan + carved free/occ voxels)
+         → drone_controller (/way_point → simSetVehiclePose teleport)
+         → panoramic_active_recon_node (planner) + RViz.
+  Prereq: UE5 FAR simulator packaged scene running (RPC port 41451 reachable);
+          the vendored simulator Python client is on PYTHONPATH.
+
+  Normally started by scripts/run_far.sh, which derives the [SCENE] arguments
+  from the scene's task box and passes output paths. Argument tiers are explained below.
+-->
+<launch>
+    <!--
+      Arguments are grouped by who should change them:
+        [SCENE]     derived per scene from the task box by scripts/far_params.py (via run_far.sh).
+                    Defaults are colosseum values. Override only when launching by hand.
+        [COMMON]    safe to tune; outputs, ranges, stopping, capture density.
+        [ADVANCED]  algorithm internals; changing them changes planner behavior.
+        [DEBUG]     diagnostics, indoor tuning, display and test tools; off in the default pipeline.
+                    Options marked (py only) fall back to the Python backend when FAR_CORE=cxx.
+      Every default below is the value used by scripts/run_far.sh unless it is a [SCENE] value.
+    -->
+
+    <!-- ═════════════════════════════ [SCENE] ═════════════════════════════ -->
+    <!-- flight box (ENU m) = task box padded by 10 m in XY, top raised by 50 m -->
+    <arg name="bbox_min_x"          default="-123.59"/>
+    <arg name="bbox_min_y"          default="-178.68"/>
+    <arg name="bbox_min_z"          default="-21.01"/>
+    <arg name="bbox_max_x"          default="102.27"/>
+    <arg name="bbox_max_y"          default="101.01"/>
+    <arg name="bbox_max_z"          default="113"/>
+    <arg name="height_max"          default="$(arg bbox_max_z)"/>   <!-- max flight height (m) -->
+    <arg name="voxel_resolution"    default="4.502"/>   <!-- rho = 0.0273 L (m) -->
+    <arg name="vp_r_min"            default="20.0"/>    <!-- viewpoint ring radius, min (m) -->
+    <arg name="vp_r_max"            default="40.0"/>    <!-- viewpoint ring radius, max (m) -->
+    <arg name="vp_z_off_min"        default="20.0"/>    <!-- viewpoint height offset above the cluster, min (m) -->
+    <arg name="vp_z_off_max"        default="40.0"/>    <!-- viewpoint height offset above the cluster, max (m) -->
+    <arg name="dormant_invis_range" default="60"/>      <!-- d_ret: frontier retirement distance (m) -->
+    <arg name="reproj_free_range"   default="130.0"/>   <!-- free-space carving range (m) = min(sensor range, 0.8 L) -->
+    <arg name="scene_gt_file"       default=""/>        <!-- GT point cloud (.npz) for online coverage metrics; empty = off -->
+    <arg name="init_z_enu"          default="20.0"/>    <!-- start height (m); start XY is set by the launcher -->
+
+    <!-- ═════════════════════════════ [COMMON] ═════════════════════════════ -->
+    <!-- connection -->
+    <arg name="host"                default="127.0.0.1"/>
+    <arg name="vehicle"             default="SimpleFlight"/>   <!-- AirSim vehicle name; check with listVehicles() -->
+    <!-- sensing range (m); scoring, carving and sky carving follow it by default -->
+    <arg name="bridge_max_range"    default="130.0"/>
+    <arg name="score_max_range"     default="$(arg bridge_max_range)"/>   <!-- viewpoint visibility ray range (m) -->
+    <arg name="reproj_carve_range"  default="$(arg bridge_max_range)"/>   <!-- reprojection carving sphere radius (m, cost ~R^3) -->
+    <arg name="reproj_sky_max_dist" default="$(arg bridge_max_range)"/>   <!-- free carving along no-return (sky) rays (m); 0 = off -->
+    <!-- stopping -->
+    <arg name="frontier_done_ratio" default="0.07"/>    <!-- eta: done when active frontier voxels < peak x eta; larger = stop earlier -->
+    <!-- waypoint spacing -->
+    <arg name="wp_min_step"         default="5.0"/>     <!-- min distance between consecutive WPs (m); closer viewpoints are skipped; 0 = off -->
+    <arg name="wp_max_step"         default="60"/>      <!-- max WP leg (m); longer legs get intermediate transit frames; 0 = off -->
+    <!-- viewpoint sampling density -->
+    <arg name="vp_rnum"             default="3"/>       <!-- rings between vp_r_min and vp_r_max -->
+    <arg name="vp_dphi_deg"         default="60.0"/>    <!-- angular step per ring (deg) -->
+    <arg name="vp_z_layers"         default="3"/>       <!-- height layers between vp_z_off_min and vp_z_off_max -->
+    <!-- capture and outputs -->
+    <arg name="capture_to_disk_dir" default="/tmp/far_captures/"/>   <!-- per-frame RGB/depth/pose written to <dir>/<capture_run_name>/ -->
+    <arg name="capture_run_name"    default=""/>        <!-- run directory name; empty = timestamp -->
+    <arg name="continuous_capture_interval" default="0.0"/>   <!-- extra frames every N m between waypoints; 0 = off -->
+    <arg name="metrics_csv"         default=""/>        <!-- per-step metrics CSV; empty = off -->
+    <arg name="final_dump_file"     default=""/>        <!-- final voxel map (.npz); empty = off -->
+    <arg name="cloud_dump_file"     default=""/>        <!-- accumulated dense point cloud (.npz); empty = off -->
+    <arg name="cloud_accum_res"     default="0.05"/>    <!-- dense cloud dedup resolution (m) -->
+    <arg name="traj_dump_file"      default=""/>        <!-- trajectory and path length (.npz); empty = off -->
+    <arg name="rviz"                default="true"/>
+    <arg name="rviz_config"         default="$(find recon_planner)/config/plan_d_recon.rviz"/>  <!-- RViz config; run_frontier.sh passes a copy sized to voxel_resolution -->
+    <!-- flight mode -->
+    <arg name="physical_flight"     default="false"/>   <!-- false = teleport between WPs; true = fly with the SO3 controller, capture at rest on each WP -->
+    <arg name="drone_speed"         default="10.0"/>    <!-- physical flight: cruise speed limit (m/s) -->
+    <arg name="flight_a_max"        default="3.0"/>     <!-- physical flight: reference accel/decel (m/s^2); keep below a_xy_max -->
+
+    <!-- ═════════════════════════════ [ADVANCED] ═════════════════════════════ -->
+    <!-- panorama source and depth -->
+    <arg name="capture_source"      default="superSC2D"/>   <!-- superSC2D (radial depth in m, nearest sampling) / panorama_6cams (6-face cube) -->
+    <arg name="pano_w"              default="1036"/>    <!-- panorama resolution; overwritten by the first frame -->
+    <arg name="pano_h"              default="518"/>
+    <arg name="pano_camera_tag"     default="pano"/>
+    <arg name="downsample_step"     default="2"/>       <!-- pixel stride when back-projecting; 4 leaves holes -->
+    <arg name="depth_scale"         default="200.0"/>   <!-- panorama_6cams depth scale; forced to 1.0 for superSC2D -->
+    <arg name="bridge_min_range"    default="0.5"/>     <!-- min valid depth (m) -->
+    <arg name="bbox_clip_margin"    default="5.0"/>     <!-- clip points to the flight box +- margin (m); <0 = off -->
+    <arg name="free_sky_thresh"     default="0.999"/>   <!-- normalized depth >= this = no return (sky) -->
+    <!-- reprojection carving: surface -> hit, empty -> miss, behind surface -> unknown -->
+    <arg name="reproj_surf"         default="$(arg voxel_resolution)"/>   <!-- outer half-thickness of the depth surface (m) -->
+    <arg name="reproj_surf_back"    default="3.0"/>     <!-- inner half-thickness of the depth surface (m) -->
+    <arg name="reproj_free_pool"    default="3"/>       <!-- min-pool kernel over the voxel footprint for free space; 1 = off -->
+    <arg name="reproj_erode_range"  default="60"/>      <!-- max distance (m) at which misses may erode OCC; 0 = unlimited -->
+    <!-- log-odds occupancy; raising occ_thresh requires more consistent hits -->
+    <arg name="log_odds_hit"        default="0.85"/>
+    <arg name="log_odds_miss"       default="-0.85"/>
+    <arg name="log_odds_occ_thresh" default="0.8"/>
+    <arg name="log_odds_free_thresh" default="-0.5"/>
+    <arg name="log_odds_max"        default="3.5"/>
+    <arg name="log_odds_min"        default="-2.0"/>
+    <arg name="occ_from_scan"       default="true"/>    <!-- occupancy from forward-projected point counts -->
+    <arg name="occ_min_points"      default="1"/>       <!-- points per voxel needed for a hit -->
+    <!-- frontier extraction and clustering -->
+    <arg name="frontier_mode"       default="occ_adj"/> <!-- occ_adj = free voxel with both unknown and occupied 6-neighbors; others under [DEBUG] -->
+    <arg name="frontier_cluster_size" default="30.0"/>  <!-- PCA split threshold for large clusters (m) -->
+    <arg name="frontier_cluster_min" default="2"/>      <!-- min cluster size (voxels) -->
+    <arg name="frontier_bbox_margin_vox" default="3.0"/>   <!-- frontier voxels kept this many voxels inside the flight box -->
+    <arg name="frontier_voxel_rate" default="0.5"/>     <!-- frontier recompute rate (Hz) -->
+    <arg name="frontier_latch_ever_occ" default="true"/>   <!-- voxels once OCC and eroded back to FREE are not frontiers -->
+    <!-- frontier retirement (dormant) -->
+    <arg name="dormant_enable"      default="true"/>    <!-- proximity retirement -->
+    <arg name="dormant_radius"      default="25.0"/>    <!-- horizontal distance at which a frontier counts as passed (m) -->
+    <arg name="dormant_confirm"     default="1"/>       <!-- passes before retirement -->
+    <arg name="dormant_novp_k"      default="3"/>       <!-- rounds without any viewpoint before retirement -->
+    <arg name="dormant_invis_k"     default="2"/>       <!-- rounds within dormant_invis_range while unseen before retirement; 0 = off -->
+    <arg name="dormant_obs_k"       default="1"/>       <!-- arrivals with line of sight that fail to clear it before retirement; 0 = off -->
+    <arg name="dormant_at_capture"  default="$(arg physical_flight)"/>   <!-- count proximity/invis retirement at the last capture point, not the live pose (physical flight) -->
+    <!-- viewpoint scoring and two-level tour -->
+    <arg name="vp_min_visib"        default="1"/>       <!-- min frontier voxels a viewpoint must see -->
+    <arg name="vp_downsample_cap"   default="4"/>       <!-- cluster cells raycast per candidate -->
+    <arg name="vp_min_spacing"      default="18.0"/>    <!-- min spacing between committed viewpoints (m) -->
+    <arg name="vp_dir_weight"       default="0.0"/>     <!-- global tour heading-continuity penalty -->
+    <arg name="vp_z_weight"         default="1.0"/>     <!-- tour cost weight on height change -->
+    <arg name="vp_refined_num"      default="5"/>       <!-- local refinement window: first N clusters of the global tour -->
+    <arg name="vp_refined_radius"   default="50.0"/>    <!-- local refinement radius (m) -->
+    <arg name="vp_top_view_num"     default="5"/>       <!-- local DP: top-N viewpoints per cluster -->
+    <arg name="sfm_min"             default="3.0"/>     <!-- min distance of a new viewpoint to visited positions (m) -->
+    <!-- clearance and transit -->
+    <arg name="raycast_clearance_radius"         default="30.0"/>   <!-- 14-ray enclosure test radius (m) -->
+    <arg name="raycast_clearance_blocked_thresh" default="8"/>      <!-- reject a viewpoint if this many rays are blocked -->
+    <arg name="astar_inflate_voxel" default="2"/>       <!-- A* obstacle inflation (voxels) -->
+    <arg name="astar_margin_m"      default="0.0"/>     <!-- min A* search margin (m); 0 = k+4 voxels -->
+    <arg name="astar_unknown_cost"  default="4.0"/>     <!-- transit A*: cost of crossing an UNKNOWN voxel (xFREE step); 0 = UNKNOWN is a wall -->
+    <arg name="global_tour_min_cruise_z" default="20.0"/>   <!-- min cruise height for long transits (m) -->
+    <arg name="height_min"          default="0.0"/>     <!-- min flight height (m) -->
+    <!-- loop rates and sim timing -->
+    <arg name="plan_rate"           default="0.5"/>     <!-- planner loop rate (Hz) -->
+    <arg name="pano_rate"           default="2.0"/>     <!-- bridge capture rate (Hz) -->
+    <!-- timing_mode / teleport_mode follow physical_flight; set them only for other combinations -->
+    <arg name="timing_mode"         default="$(eval 'fly_settle' if physical_flight else 'teleport_freeze')"/>   <!-- teleport_freeze (sim paused, step N frames per teleport) / fly_settle (physical flight, capture at rest on each WP) / continuous_flight / sim_pause / continue_for_time / none -->
+    <arg name="teleport_mode"       default="$(eval not physical_flight)"/>   <!-- true = teleport with simSetVehiclePose; false = physical flight -->
+    <arg name="teleport_continue_frames" default="1"/>  <!-- frames advanced after each teleport -->
+    <arg name="continue_time"       default="0.8"/>     <!-- seconds advanced per tick in continue_for_time mode -->
+    <arg name="event_driven_tick"   default="true"/>    <!-- capture as soon as a WP is queued (else 2 Hz timer) -->
+    <arg name="watchdog_period"     default="2.0"/>     <!-- event-driven fallback wake-up (s) -->
+    <arg name="tick_start_poll"     default="true"/>    <!-- poll simIsPause() before a tick instead of a fixed delay -->
+    <arg name="skip_static_capture" default="true"/>    <!-- skip a tick when nothing is queued and the pose moved < static_eps_m -->
+    <arg name="static_eps_m"        default="0.05"/>
+    <arg name="skip_physical_takeoff" default="true"/>  <!-- teleport_freeze: place the drone directly instead of taking off -->
+    <!-- physical flight controller (SO3 geometric control -> moveByRollPitchYawrateThrottle) -->
+    <arg name="control_mode"        default="geometric"/>   <!-- geometric / legacy_moveToPosition (no capture handshake, debug only) -->
+    <arg name="flight_j_max"        default="2.0"/>     <!-- physical flight: reference jerk (m/s^3); higher = sharper tilt changes, overshoot if the attitude loop cannot follow -->
+    <arg name="flight_vz_max"       default="4.0"/>     <!-- physical flight: vertical speed limit of the reference (m/s) -->
+    <arg name="flight_az_max"       default="3.0"/>     <!-- physical flight: vertical accel limit of the reference (m/s^2) -->
+    <arg name="so3_kp"              default="4.0"/>     <!-- position gain (z x4/3) -->
+    <arg name="so3_kv"              default="4.0"/>     <!-- velocity gain (z x3.5/3) -->
+    <arg name="tilt_max_deg"        default="35.0"/>    <!-- attitude limit in flight (deg); captures are taken level -->
+    <arg name="a_xy_max"            default="7.0"/>     <!-- horizontal acceleration limit incl. feedback (m/s^2) -->
+    <arg name="hover_throttle"      default="0.588"/>   <!-- calibrated for the SimpleFlight SE3 vehicle -->
+    <arg name="settle_pos_m"        default="0.3"/>     <!-- capture gate: distance to WP (m) -->
+    <arg name="settle_vel"          default="0.1"/>     <!-- capture gate: speed (m/s) -->
+    <arg name="settle_tilt_deg"     default="0.5"/>     <!-- capture gate: roll/pitch (deg) -->
+    <arg name="settle_omega_deg"    default="2.0"/>     <!-- capture gate: angular rate (deg/s) -->
+    <arg name="settle_steps"        default="10"/>      <!-- capture gate: consecutive 50 Hz steps -->
+    <arg name="settle_timeout"      default="15.0"/>     <!-- capture anyway (with a warning) this long after the reference stops (s) -->
+
+    <!-- ═════════════════════════════ [DEBUG] ═════════════════════════════ -->
+    <!-- physical flight: per-step controller log (CSV, container path); empty = off -->
+    <arg name="ctrl_log_dir"        default=""/>
+    <!-- alternative frontier definitions: frontier_mode:=occ_near uses this radius (py only) -->
+    <arg name="frontier_occ_near_dist" default="6.0"/>
+    <!-- overhead coverage: upward-facing OCC surfaces need a viewpoint above them (py only) -->
+    <arg name="overhead_coverage"   default="false"/>
+    <arg name="overhead_z_min"      default="0.2"/>     <!-- viewing-direction z above which a voxel counts as seen from above -->
+    <!-- legacy occupancy source: surface shell from the bridge instead of point counts -->
+    <arg name="occ_shell_enable"    default="false"/>
+    <!-- carve free up to range along rays whose surface lies beyond range -->
+    <arg name="reproj_noret_free"   default="false"/>
+    <!-- distinct-view accounting (statistics and display) -->
+    <arg name="pn_target_distinct_views"    default="1"/>
+    <arg name="pn_view_angle_threshold_deg" default="30.0"/>
+    <arg name="pn_view_budget"      default="0"/>       <!-- drop voxels still lacking distinct views after N observations; 0 = off -->
+    <!-- viewpoint sampling variants -->
+    <arg name="vp_radii"            default=""/>        <!-- explicit ring radii "r1,r2,..."; empty = vp_rnum rings in [vp_r_min, vp_r_max] -->
+    <arg name="sfm_max"             default="60.0"/>    <!-- max distance to visited positions; only used with enforce_overlap (off) -->
+    <!-- indoor tuning -->
+    <arg name="transit_strict"      default="false"/>   <!-- thin walls: no corner cutting, FREE-only traversal -->
+    <arg name="z_min_ground"        default="0.0"/>     <!-- drop points below this z; 0 = off -->
+    <!-- extra captures -->
+    <arg name="precapture_enable"   default="false"/>   <!-- L-shaped pre-capture before planning (for SfM/VGGT initialization) -->
+    <arg name="precapture_leg1_m"   default="10"/>
+    <arg name="precapture_leg2_m"   default="10"/>
+    <!-- reconstruction service: predicted depth replaces the simulator depth -->
+    <arg name="recon_depth_source"      default="gt"/>     <!-- gt = simulator-depth smoke; vggt = full FAR service (pair with precapture_enable:=true) -->
+    <arg name="recon_server_host"       default="127.0.0.1"/>
+    <arg name="recon_server_port"       default="41460"/>
+    <arg name="recon_server_timeout_s"  default="120.0"/>
+    <arg name="recon_compress"          default="false"/>  <!-- PNG up / zlib down; on only over a network -->
+    <arg name="recon_sky_conf_thresh"   default="0.20"/>   <!-- confidence <= this = sky (used when no sky mask) -->
+    <arg name="recon_fallback_to_gt"    default="false"/>  <!-- never silently mix GT decisions into a predicted run -->
+    <arg name="save_pred_depth"        default="true"/>   <!-- vggt: write depth_pred/frame_*.exr for valid causal predictions -->
+    <arg name="interp_wp_enable"    default="false"/>   <!-- insert interpolated WPs along each leg (perceived, no replanning) -->
+    <arg name="interp_wp_n"         default="2"/>
+    <!-- diagnostics -->
+    <arg name="frontier_max_wp"     default="0"/>       <!-- >0: stop after N WPs -->
+    <arg name="observe_only"        default="false"/>   <!-- perception only, no /way_point (another node drives) -->
+    <arg name="obs_dump_file"       default=""/>        <!-- observed-voxel dump (.npz); empty = off -->
+    <arg name="player_start_ue_cm"  default=""/>        <!-- UE PlayerStart (cm, "x y z"), recorded in meta.json only -->
+    <!-- display only (RViz) -->
+    <arg name="accum_enable"        default="true"/>    <!-- accumulated cloud topic; capture and planning unaffected -->
+    <arg name="accum_voxel_size"    default="0.15"/>
+    <arg name="accum_publish_interval" default="1"/>    <!-- publish every N ticks -->
+    <arg name="accum_cmap"          default="viridis"/> <!-- viridis / plasma / inferno / magma / none -->
+    <arg name="accum_color_z_min"   default="$(arg bbox_min_z)"/>
+    <arg name="accum_color_z_max"   default="$(arg bbox_max_z)"/>   <!-- color range top; run_frontier.sh passes the task box top -->
+    <arg name="accum_cut_z"         default="1e9"/>     <!-- hide points above this z; 1e9 = off -->
+    <arg name="accum_cut_dz"        default="-1"/>      <!-- hide points above drone z + this; <0 = off -->
+    <arg name="unknown_viz_margin_m" default="8.0"/>
+    <arg name="viz_max_voxels"      default="20000"/>
+    <arg name="viz_marker_scale"    default="1.0"/>
+
+    <!-- ════════════════ 1. FAR simulator panoramic bridge → /registered_scan + free/occ voxels ════════════════ -->
+    <node pkg="airsim360_bridge" type="airsim360_pano_bridge.py"
+          name="airsim360_pano_bridge" output="screen">
+        <param name="host"              value="$(arg host)"/>
+        <param name="vehicle_name"      value="$(arg vehicle)"/>
+        <param name="world_frame_id"    value="map"/>
+        <param name="pano_resolution_w" value="$(arg pano_w)"/>
+        <param name="pano_resolution_h" value="$(arg pano_h)"/>
+        <param name="pano_rate"         value="$(arg pano_rate)"/>
+        <param name="max_range"         value="$(arg bridge_max_range)"/>
+        <param name="min_range"         value="$(arg bridge_min_range)"/>
+        <param name="downsample_step"   value="$(arg downsample_step)"/>
+        <param name="bbox_clip_margin"  value="$(arg bbox_clip_margin)"/>
+        <param name="depth_scale"       value="$(arg depth_scale)"/>
+        <param name="capture_source"    value="$(arg capture_source)"/>
+        <param name="pano_camera_tag"   value="$(arg pano_camera_tag)"/>
+        <param name="z_min_ground"      value="$(arg z_min_ground)"/>
+        <!-- reprojection free/occ carving (bridge-side z-buffer); reproj_voxel_res must equal the planner voxel_resolution -->
+        <param name="reproj_carve_range"       value="$(arg reproj_carve_range)"/>
+        <param name="reproj_voxel_res"         value="$(arg voxel_resolution)"/>
+        <param name="reproj_sky_max_dist"      value="$(arg reproj_sky_max_dist)"/>
+        <param name="reproj_surf"              value="$(arg reproj_surf)"/>
+        <param name="reproj_surf_back"         value="$(arg reproj_surf_back)"/>
+        <param name="reproj_free_range"        value="$(arg reproj_free_range)"/>
+        <param name="reproj_free_pool"         value="$(arg reproj_free_pool)"/>
+        <param name="reproj_noret_free"        value="$(arg reproj_noret_free)"/>
+        <param name="timing_mode"       value="$(arg timing_mode)"/>
+        <param name="continue_time"     value="$(arg continue_time)"/>
+        <param name="teleport_continue_frames" value="$(arg teleport_continue_frames)"/>
+        <param name="continuous_capture_interval" value="$(arg continuous_capture_interval)"/>
+        <param name="capture_to_disk_dir"        value="$(arg capture_to_disk_dir)"/>
+        <param name="capture_run_name"           value="$(arg capture_run_name)"/>
+        <param name="precapture_enable"          value="$(arg precapture_enable)"/>
+        <param name="precapture_leg1_m"          value="$(arg precapture_leg1_m)"/>
+        <param name="precapture_leg2_m"          value="$(arg precapture_leg2_m)"/>
+        <param name="recon_depth_source"         value="$(arg recon_depth_source)"/>
+        <param name="recon_server_host"          value="$(arg recon_server_host)"/>
+        <param name="recon_server_port"          value="$(arg recon_server_port)"/>
+        <param name="recon_server_timeout_s"     value="$(arg recon_server_timeout_s)"/>
+        <param name="recon_compress"             value="$(arg recon_compress)"/>
+        <param name="recon_sky_conf_thresh"      value="$(arg recon_sky_conf_thresh)"/>
+        <param name="recon_fallback_to_gt"       value="$(arg recon_fallback_to_gt)"/>
+        <param name="save_pred_depth"            value="$(arg save_pred_depth)"/>
+        <param name="bbox_min_x"        value="$(arg bbox_min_x)"/>
+        <param name="bbox_min_y"        value="$(arg bbox_min_y)"/>
+        <param name="bbox_min_z"        value="$(arg bbox_min_z)"/>
+        <param name="bbox_max_x"        value="$(arg bbox_max_x)"/>
+        <param name="bbox_max_y"        value="$(arg bbox_max_y)"/>
+        <param name="bbox_max_z"        value="$(arg bbox_max_z)"/>
+        <param name="player_start_ue_cm" value="$(arg player_start_ue_cm)"/>
+        <param name="accum_cmap"          value="$(arg accum_cmap)"/>
+        <param name="accum_publish_interval" value="$(arg accum_publish_interval)"/>
+        <param name="accum_voxel_size"    value="$(arg accum_voxel_size)"/>
+        <param name="accum_enable"        value="$(arg accum_enable)"/>
+        <param name="tick_start_poll"     value="$(arg tick_start_poll)"/>
+        <param name="skip_static_capture" value="$(arg skip_static_capture)"/>
+        <param name="static_eps_m"        value="$(arg static_eps_m)"/>
+        <param name="event_driven_tick"   value="$(arg event_driven_tick)"/>
+        <param name="watchdog_period"     value="$(arg watchdog_period)"/>
+        <param name="accum_color_z_min"   value="$(arg accum_color_z_min)"/>
+        <param name="accum_color_z_max"   value="$(arg accum_color_z_max)"/>
+        <param name="accum_cut_z"         value="$(arg accum_cut_z)"/>
+        <param name="accum_cut_dz"        value="$(arg accum_cut_dz)"/>
+    </node>
+
+    <!-- ════════════════ 2. drone control (/way_point → moveToPositionAsync / simSetVehiclePose) ════════════════ -->
+    <node pkg="airsim360_bridge" type="airsim_drone_controller.py"
+          name="airsim_drone_controller" output="screen">
+        <param name="host"          value="$(arg host)"/>
+        <param name="vehicle_name"  value="$(arg vehicle)"/>
+        <param name="drone_speed"   value="$(arg drone_speed)"/>
+        <param name="init_z_enu"    value="$(arg init_z_enu)"/>
+        <param name="teleport_mode" value="$(arg teleport_mode)"/>
+        <param name="skip_physical_takeoff" value="$(arg skip_physical_takeoff)"/>
+        <param name="teleport_freeze_mode" value="$(eval timing_mode == 'teleport_freeze')"/>
+        <param name="control_mode"     value="$(arg control_mode)"/>
+        <param name="flight_a_max"     value="$(arg flight_a_max)"/>
+        <param name="flight_j_max"     value="$(arg flight_j_max)"/>
+        <param name="flight_vz_max"    value="$(arg flight_vz_max)"/>
+        <param name="flight_az_max"    value="$(arg flight_az_max)"/>
+        <param name="so3_kp"           value="$(arg so3_kp)"/>
+        <param name="so3_kv"           value="$(arg so3_kv)"/>
+        <param name="tilt_max_deg"     value="$(arg tilt_max_deg)"/>
+        <param name="a_xy_max"         value="$(arg a_xy_max)"/>
+        <param name="hover_throttle"   value="$(arg hover_throttle)"/>
+        <param name="settle_pos_m"     value="$(arg settle_pos_m)"/>
+        <param name="settle_vel"       value="$(arg settle_vel)"/>
+        <param name="settle_tilt_deg"  value="$(arg settle_tilt_deg)"/>
+        <param name="settle_omega_deg" value="$(arg settle_omega_deg)"/>
+        <param name="settle_steps"     value="$(arg settle_steps)"/>
+        <param name="settle_timeout"   value="$(arg settle_timeout)"/>
+        <param name="ctrl_log_dir"     value="$(arg ctrl_log_dir)"/>
+        <param name="teleport_continue_frames" value="$(arg teleport_continue_frames)"/>
+    </node>
+
+    <!-- ════════════════ 3. PAR (Panoramic Active Reconstruction) Planner ════════════════ -->
+    <node pkg="recon_planner" type="panoramic_active_recon_node.py"
+          name="panoramic_active_recon_node" output="screen">
+        <param name="world_frame_id"     value="map"/>
+        <param name="voxel_resolution"   value="$(arg voxel_resolution)"/>
+        <param name="plan_rate"          value="$(arg plan_rate)"/>
+        <param name="height_min"         value="$(arg height_min)"/>
+        <param name="height_max"         value="$(arg height_max)"/>
+        <param name="sfm_overlap_min"    value="$(arg sfm_min)"/>
+        <param name="sfm_overlap_max"    value="$(arg sfm_max)"/>
+        <param name="score_max_range"    value="$(arg score_max_range)"/>
+        <param name="viz_max_voxels"     value="$(arg viz_max_voxels)"/>
+        <param name="viz_marker_scale"   value="$(arg viz_marker_scale)"/>
+        <param name="astar_inflate_voxel" value="$(arg astar_inflate_voxel)"/>
+        <param name="transit_strict"     value="$(arg transit_strict)"/>
+        <param name="astar_margin_m"     value="$(arg astar_margin_m)"/>
+        <param name="astar_unknown_cost" value="$(arg astar_unknown_cost)"/>
+        <param name="unknown_viz_margin_m" value="$(arg unknown_viz_margin_m)"/>
+        <!-- distinct-view accounting -->
+        <param name="pn_target_distinct_views"    value="$(arg pn_target_distinct_views)"/>
+        <param name="pn_view_angle_threshold_deg" value="$(arg pn_view_angle_threshold_deg)"/>
+        <param name="pn_view_budget"              value="$(arg pn_view_budget)"/>
+        <!-- viewpoint clearance -->
+        <param name="raycast_clearance_radius"        value="$(arg raycast_clearance_radius)"/>
+        <param name="raycast_clearance_blocked_thresh" value="$(arg raycast_clearance_blocked_thresh)"/>
+        <!-- evaluation (off/empty by default) -->
+        <param name="scene_gt_file"   value="$(arg scene_gt_file)"/>
+        <param name="metrics_csv"     value="$(arg metrics_csv)"/>
+        <param name="obs_dump_file"   value="$(arg obs_dump_file)"/>
+        <param name="final_dump_file" value="$(arg final_dump_file)"/>
+        <param name="cloud_dump_file" value="$(arg cloud_dump_file)"/>
+        <param name="cloud_accum_res" value="$(arg cloud_accum_res)"/>
+        <param name="traj_dump_file"  value="$(arg traj_dump_file)"/>
+        <param name="observe_only"    value="$(arg observe_only)"/>
+        <!-- transit / convergence -->
+        <param name="global_tour_min_cruise_z"   value="$(arg global_tour_min_cruise_z)"/>
+        <!-- ════ FRONTIER ════ -->
+        <param name="frontier_mode"                 value="$(arg frontier_mode)"/>
+        <param name="frontier_cluster_size"         value="$(arg frontier_cluster_size)"/>
+        <param name="frontier_occ_near_dist"        value="$(arg frontier_occ_near_dist)"/>
+        <param name="frontier_voxel_rate"           value="$(arg frontier_voxel_rate)"/>
+        <param name="frontier_bbox_margin_vox"      value="$(arg frontier_bbox_margin_vox)"/>
+        <param name="frontier_cluster_min"          value="$(arg frontier_cluster_min)"/>
+        <param name="vp_r_min"                      value="$(arg vp_r_min)"/>
+        <param name="vp_r_max"                      value="$(arg vp_r_max)"/>
+        <param name="vp_rnum"                       value="$(arg vp_rnum)"/>
+        <param name="vp_radii"                      value="$(arg vp_radii)" type="str"/>
+        <param name="vp_dphi_deg"                   value="$(arg vp_dphi_deg)"/>
+        <param name="vp_z_off_min"                  value="$(arg vp_z_off_min)"/>
+        <param name="vp_z_off_max"                  value="$(arg vp_z_off_max)"/>
+        <param name="vp_z_layers"                   value="$(arg vp_z_layers)"/>
+        <param name="vp_min_visib"                  value="$(arg vp_min_visib)"/>
+        <param name="vp_downsample_cap"             value="$(arg vp_downsample_cap)"/>
+        <param name="vp_min_spacing"                value="$(arg vp_min_spacing)"/>
+        <param name="vp_dir_weight"                 value="$(arg vp_dir_weight)"/>
+        <param name="vp_z_weight"                   value="$(arg vp_z_weight)"/>
+        <param name="vp_refined_num"                value="$(arg vp_refined_num)"/>
+        <param name="vp_refined_radius"             value="$(arg vp_refined_radius)"/>
+        <param name="vp_top_view_num"               value="$(arg vp_top_view_num)"/>
+        <param name="wp_max_step"                   value="$(arg wp_max_step)"/>
+        <param name="wp_min_step"                   value="$(arg wp_min_step)"/>
+        <param name="interp_wp_enable"              value="$(arg interp_wp_enable)"/>
+        <param name="interp_wp_n"                   value="$(arg interp_wp_n)"/>
+        <param name="overhead_coverage"             value="$(arg overhead_coverage)"/>
+        <param name="overhead_z_min"                value="$(arg overhead_z_min)"/>
+        <param name="dormant_enable"                value="$(arg dormant_enable)"/>
+        <param name="dormant_radius"                value="$(arg dormant_radius)"/>
+        <param name="dormant_confirm"               value="$(arg dormant_confirm)"/>
+        <param name="dormant_novp_k"                value="$(arg dormant_novp_k)"/>
+        <param name="dormant_invis_range"           value="$(arg dormant_invis_range)"/>
+        <param name="dormant_invis_k"               value="$(arg dormant_invis_k)"/>
+        <param name="dormant_obs_k"                 value="$(arg dormant_obs_k)"/>
+        <param name="dormant_at_capture"            value="$(arg dormant_at_capture)"/>
+        <param name="frontier_done_ratio"           value="$(arg frontier_done_ratio)"/>
+        <param name="frontier_latch_ever_occ"       value="$(arg frontier_latch_ever_occ)"/>
+        <param name="frontier_max_wp"               value="$(arg frontier_max_wp)"/>
+        <!-- reprojection + log-odds (same as the bridge) -->
+        <param name="reproj_erode_range"            value="$(arg reproj_erode_range)"/>
+        <param name="log_odds_hit"                  value="$(arg log_odds_hit)"/>
+        <param name="log_odds_miss"                 value="$(arg log_odds_miss)"/>
+        <param name="log_odds_occ_thresh"           value="$(arg log_odds_occ_thresh)"/>
+        <param name="log_odds_free_thresh"          value="$(arg log_odds_free_thresh)"/>
+        <param name="log_odds_max"                  value="$(arg log_odds_max)"/>
+        <param name="log_odds_min"                  value="$(arg log_odds_min)"/>
+        <param name="occ_from_scan"                 value="$(arg occ_from_scan)"/>
+        <param name="occ_min_points"                value="$(arg occ_min_points)"/>
+        <param name="occ_shell_enable"              value="$(arg occ_shell_enable)"/>
+        <param name="free_sky_thresh"               value="$(arg free_sky_thresh)"/>
+    </node>
+
+    <!-- ════════════════ 4. RViz ════════════════ -->
+    <group if="$(arg rviz)">
+        <node pkg="rviz" type="rviz" name="par_rviz"
+              args="-d $(arg rviz_config)" respawn="false"/>
+    </group>
+</launch>

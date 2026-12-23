@@ -1,0 +1,10 @@
+.git
+**/__pycache__
+**/*.pyc
+captures/
+delivery/
+reconstruction/**/*.pt
+reconstruction/**/*.pth
+reconstruction/**/*.onnx
+**/*.zst
+**/*.tar
