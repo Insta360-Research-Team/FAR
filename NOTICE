@@ -47,7 +47,10 @@ FAR — file-level provenance and licensing
 
 6. Scene packages and simulator runtime (not distributed in this repository)
    Packaged Unreal Engine scenes and the FAR simulator build are not part of
-   this repository.  Such packages contain Unreal Engine runtime files (Epic Games)
-   and third-party scene assets/settings under their own licenses; when obtained
-   separately, those packages' own notices and license files govern them.  They are
-   not covered by the planning-side MIT License.
+   this repository.  When obtained separately, the FAR simulator scene packages
+   are released under the Creative Commons Attribution-NonCommercial 4.0
+   International License (CC BY-NC 4.0); see the license file distributed with
+   the packages.  Such packages contain Unreal Engine runtime files (Epic
+   Games) and third-party scene assets/settings under their own licenses, which
+   remain subject to their own terms.  They are not covered by the planning-side
+   MIT License.

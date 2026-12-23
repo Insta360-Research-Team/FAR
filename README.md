@@ -5,12 +5,13 @@
 [![ICLR 2027](https://img.shields.io/badge/ICLR_2027-%F0%9F%94%A5_Accepted-E3242B?style=flat-square)](https://insta360-research-team.github.io/FAR-Website/)
 [![arXiv](https://img.shields.io/badge/arXiv-Coming_Soon-e05d44?style=flat-square&logo=arxiv&logoColor=white)](#arxiv-coming-soon)
 [![Project Page](https://img.shields.io/badge/Project_Page-Website-97ca00?style=flat-square&logo=googlechrome&logoColor=white)](https://insta360-research-team.github.io/FAR-Website/)
-[![Hugging Face](https://img.shields.io/badge/Hugging_Face-Coming_Soon-FFD21E?style=flat-square&logo=huggingface&logoColor=171717)](#)
+[![Hugging Face Model](https://img.shields.io/badge/Hugging_Face-Model-FFD21E?style=flat-square&logo=huggingface&logoColor=171717)](https://huggingface.co/Insta360-Research/FAR_weights)
+[![Hugging Face Dataset](https://img.shields.io/badge/Hugging_Face-Dataset-FFD21E?style=flat-square&logo=huggingface&logoColor=171717)](https://huggingface.co/datasets/Insta360-Research/FAR_simulator)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 **Hao Hu**<sup>1,2*</sup> · **Boyang Lan**<sup>1,3*</sup> · **Weibo Yao**<sup>1,4</sup> · **Yuhang Zhang**<sup>1‡</sup> · **Xiaolin Tang**<sup>1‡</sup> · **Jason Li**<sup>5</sup> · **Lai Jiang**<sup>3</sup> · **Lu Qi**<sup>1,6†</sup>
 
-<sup>1</sup>Arashi Vision Inc. &nbsp; <sup>2</sup>Beijing Institute of Technology &nbsp; <sup>3</sup>Beihang University<br>
+<sup>1</sup>Insta360 Research &nbsp; <sup>2</sup>Beijing Institute of Technology &nbsp; <sup>3</sup>Beihang University<br>
 <sup>4</sup>South China University of Technology &nbsp; <sup>5</sup>Nanyang Technological University &nbsp; <sup>6</sup>Wuhan University
 
 <sup>*</sup>Equal contribution &nbsp;&nbsp; <sup>†</sup>Corresponding author &nbsp;&nbsp; <sup>‡</sup>Project leader
@@ -48,8 +49,8 @@ On the 11 Macarons++ scenes it reaches **83.3%** coverage over a **1017 m** mean
 | | Where | Contents |
 |---|---|---|
 | **Code** | This repository | Planner, reconstruction service, scene definitions, launchers, evaluation, and ground-truth point clouds for the 11 Macarons++ and 20 FAR26 scenes |
-| **Weights** | [Hugging Face](#) (coming soon) | `far_v9.pt`, the inference checkpoint, with `far.json` |
-| **Simulator** | [Hugging Face](#) (coming soon) | Scene packages built on [AirSim360](https://github.com/Insta360-Research-Team/AirSim360): 11 Macarons++ scenes (UE 5.4) and 20 FAR26 scenes (UE 5.8) |
+| **Weights** | [Hugging Face](https://huggingface.co/Insta360-Research/FAR_weights) | `far_v9.pt`, the inference checkpoint, with `far.json` |
+| **Simulator** | [Hugging Face](https://huggingface.co/datasets/Insta360-Research/FAR_simulator) | Scene packages built on [AirSim360](https://github.com/Insta360-Research-Team/AirSim360): 11 Macarons++ scenes (UE 5.4) and 20 FAR26 scenes (UE 5.8) |
 
 The launchers expect the downloaded scene packages under `PKG_ROOT`. SphereGlue and its SIFT weights, and the optional SkySeg ONNX file, come from their own upstream releases; see [`reconstruction/README.md`](reconstruction/README.md).
 
@@ -163,7 +164,7 @@ docs/                             usage, data and evaluation, architecture
 
 ## Licence
 
-The planner and bridge (`planning/`, `scripts/`, `configs/`, `docker/`) are under the MIT License in [`LICENSE`](LICENSE), Copyright (c) 2026 Insta360. `reconstruction/` derives from VGGT-Ω and is under the FAIR Noncommercial Research License in [`reconstruction/LICENSE`](reconstruction/LICENSE); Meta-derived backbone files also carry DINOv3 terms, listed in [`reconstruction/THIRD_PARTY_NOTICES.md`](reconstruction/THIRD_PARTY_NOTICES.md). The vendored simulator Python client keeps its own MIT licence. Ground-truth clouds in `benchmark_gt/` and the separately distributed scene packages are not covered by the MIT licence. [`NOTICE`](NOTICE) states the split per directory.
+The planner and bridge (`planning/`, `scripts/`, `configs/`, `docker/`) are under the MIT License in [`LICENSE`](LICENSE), Copyright (c) 2026 Insta360. `reconstruction/` derives from VGGT-Ω and is under the FAIR Noncommercial Research License in [`reconstruction/LICENSE`](reconstruction/LICENSE); Meta-derived backbone files also carry DINOv3 terms, listed in [`reconstruction/THIRD_PARTY_NOTICES.md`](reconstruction/THIRD_PARTY_NOTICES.md). The vendored simulator Python client keeps its own MIT licence. Ground-truth clouds in `benchmark_gt/` and the separately distributed scene packages are not covered by the MIT licence; the scene packages are released separately under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0). [`NOTICE`](NOTICE) states the split per directory.
 
 <a id="arxiv-coming-soon"></a>
 
