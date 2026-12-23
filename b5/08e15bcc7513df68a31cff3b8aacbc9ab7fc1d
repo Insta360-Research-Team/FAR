@@ -1,0 +1,251 @@
+scripts/run_frontier.sh
+  4c3f30d575a5e5ee 1-163
+planning/recon_planner/scripts/sampling.py
+  4c3f30d575a5e5ee 1-103
+reconstruction/far/voxels/store.py
+  4c3f30d575a5e5ee 1-535
+configs/simulator/AirLib/Config/SE3Controller.json
+  4c3f30d575a5e5ee 1-27
+planning/far_core/include/raycast_core.h
+  4c3f30d575a5e5ee 1-24
+benchmark_gt/far26/trainstation_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+docker/Dockerfile
+  4c3f30d575a5e5ee 1-66
+reconstruction/far/sra.py
+  4c3f30d575a5e5ee 1-330
+scripts/host/run_scene_pkg.sh
+  4c3f30d575a5e5ee 1-422
+planning/recon_planner/scripts/termination.py
+  4c3f30d575a5e5ee 1-48
+reconstruction/far/voxels/__init__.py
+  4c3f30d575a5e5ee 1
+reconstruction/tests/test_inference.py
+  4c3f30d575a5e5ee 1-186
+.gitignore
+  4c3f30d575a5e5ee 1-21
+configs/scenes/far26.yaml
+  4c3f30d575a5e5ee 1-109
+planning/airsim360_pythonclient/airsim/pfm.py
+  4c3f30d575a5e5ee 1-85
+reconstruction/far/voxels/refinement.py
+  4c3f30d575a5e5ee 1-143
+reconstruction/configs/far.json
+  4c3f30d575a5e5ee 1-13
+planning/airsim360_pythonclient/airsim/utils.py
+  4c3f30d575a5e5ee 1-208
+configs/scenes/macarons.yaml
+  4c3f30d575a5e5ee 1-64
+reconstruction/far/backbone/lora.py
+  4c3f30d575a5e5ee 1-73
+docs/data-and-eval.md
+  4c3f30d575a5e5ee 1-85
+reconstruction/far/backbone/ffn_layers.py
+  4c3f30d575a5e5ee 1-42
+reconstruction/.gitignore
+  4c3f30d575a5e5ee 1-12
+reconstruction/far/backbone/patch_embed.py
+  4c3f30d575a5e5ee 1-22
+planning/recon_planner/CMakeLists.txt
+  4c3f30d575a5e5ee 1-23
+benchmark_gt/far26/factory_exterior_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+planning/airsim360_pythonclient/airsim/client.py
+  4c3f30d575a5e5ee 1-1691
+scripts/eval_coverage.py
+  4c3f30d575a5e5ee 1-309
+reconstruction/far/backbone/aggregator.py
+  4c3f30d575a5e5ee 1-151
+reconstruction/far/anchors.py
+  4c3f30d575a5e5ee 1-148
+reconstruction/far/backbone/utils.py
+  4c3f30d575a5e5ee 1-58
+benchmark_gt/far26/modular_neighborhood_pack_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+docs/architecture.md
+  4c3f30d575a5e5ee 1-60
+planning/recon_planner/scripts/fv_planning.py
+  4c3f30d575a5e5ee 1-330
+benchmark_gt/far26/suburbs_citypack_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+planning/airsim360_pythonclient/LICENSE
+  4c3f30d575a5e5ee 1-12
+benchmark_gt/far26/nimikko_japanesecity_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+planning/airsim360_bridge/scripts/so3_ctrl.py
+  4c3f30d575a5e5ee 1-149
+benchmark_gt/far26/modern_city_environment_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+planning/recon_planner/scripts/panoramic_active_recon_node.py
+  4c3f30d575a5e5ee 1-24
+NOTICE
+  4c3f30d575a5e5ee 1-53
+planning/airsim360_bridge/scripts/airsim_drone_controller.py
+  4c3f30d575a5e5ee 1-845
+reconstruction/far/backbone/__init__.py
+  4c3f30d575a5e5ee 1
+planning/airsim360_bridge/scripts/airsim360_pano_bridge.py
+  4c3f30d575a5e5ee 1-2045
+reconstruction/far/voxels/geometry.py
+  4c3f30d575a5e5ee 1-70
+planning/far_core/include/voxel_core.h
+  4c3f30d575a5e5ee 1-262
+planning/recon_planner/.gitignore
+  4c3f30d575a5e5ee 1-3
+planning/recon_planner/scripts/far_backend.py
+  4c3f30d575a5e5ee 1-116
+benchmark_gt/far26/industrial_harbour_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+README.md
+  4c3f30d575a5e5ee 1-170
+planning/recon_planner/scripts/node.py
+  4c3f30d575a5e5ee 1-1054
+planning/recon_planner/scripts/visualization.py
+  4c3f30d575a5e5ee 1-869
+reconstruction/far/sphereglue.py
+  4c3f30d575a5e5ee 1-196
+LICENSE
+  4c3f30d575a5e5ee 1-31
+benchmark_gt/far26/residential_houses_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+reconstruction/far/voxels/point_transformer.py
+  4c3f30d575a5e5ee 1-445
+planning/recon_planner/config/plan_d_recon.rviz
+  4c3f30d575a5e5ee 1-337
+reconstruction/THIRD_PARTY_NOTICES.md
+  4c3f30d575a5e5ee 1-59
+scripts/host/run_far26_batch.sh
+  4c3f30d575a5e5ee 1-49
+scripts/fit_rviz_voxel_size.py
+  4c3f30d575a5e5ee 1-43
+planning/airsim360_bridge/package.xml
+  4c3f30d575a5e5ee 1-23
+planning/recon_planner/scripts/transit_geom.py
+  4c3f30d575a5e5ee 1-452
+reconstruction/LICENSE
+  4c3f30d575a5e5ee 1-123
+reconstruction/far/voxels/grid.py
+  4c3f30d575a5e5ee 1-154
+planning/far_core/src/voxel_core.cpp
+  4c3f30d575a5e5ee 1-326
+benchmark_gt/far26/industrial_city_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+reconstruction/tests/test_server.py
+  4c3f30d575a5e5ee 1-149
+reconstruction/far/sky.py
+  4c3f30d575a5e5ee 1-76
+scripts/run_far.sh
+  4c3f30d575a5e5ee 1-31
+reconstruction/far/backbone/dense_head.py
+  4c3f30d575a5e5ee 1-289
+planning/airsim360_bridge/launch/plan_d_airsim360.launch
+  4c3f30d575a5e5ee 1-413
+planning/airsim360_bridge/scripts/vggt_recon_client.py
+  4c3f30d575a5e5ee 1-241
+planning/far_core/src/raycast_core.cpp
+  4c3f30d575a5e5ee 1-279
+planning/far_core/CMakeLists.txt
+  4c3f30d575a5e5ee 1-32
+planning/recon_planner/package.xml
+  4c3f30d575a5e5ee 1-24
+configs/simulator/settings.json
+  4c3f30d575a5e5ee 1-19
+benchmark_gt/far26/seaside_town_gt_official_meta.json
+  4c3f30d575a5e5ee 1-35
+reconstruction/tools/far_recon_server.py
+  4c3f30d575a5e5ee 1-12
+reconstruction/far/__init__.py
+  4c3f30d575a5e5ee 1
+benchmark_gt/far26/modular_european_town_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+reconstruction/third_party/DINOv3_LICENSE.md
+  4c3f30d575a5e5ee 1-66
+reconstruction/far/backbone/block.py
+  4c3f30d575a5e5ee 1-77
+reconstruction/far/voxels/readback.py
+  4c3f30d575a5e5ee 1-35
+planning/far_core/src/far_core.cpp
+  4c3f30d575a5e5ee 1-385
+benchmark_gt/far26/old_factory_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+reconstruction/far/geometry.py
+  4c3f30d575a5e5ee 1-55
+benchmark_gt/far26/rome_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+benchmark_gt/far26/newyork_city_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+benchmark_gt/far26/madrid_street_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+reconstruction/far/alignment.py
+  4c3f30d575a5e5ee 1-134
+reconstruction/far/rays.py
+  4c3f30d575a5e5ee 1-247
+reconstruction/far/voxels/sparse.py
+  4c3f30d575a5e5ee 1-82
+planning/airsim360_bridge/CMakeLists.txt
+  4c3f30d575a5e5ee 1-23
+reconstruction/far/backbone/rope_position_encoding.py
+  4c3f30d575a5e5ee 1-34
+benchmark_gt/far26/liberty_island_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+.dockerignore
+  4c3f30d575a5e5ee 1-10
+docs/usage.md
+  4c3f30d575a5e5ee 1-255
+reconstruction/requirements.txt
+  4c3f30d575a5e5ee 1-6
+reconstruction/far/model.py
+  4c3f30d575a5e5ee 1-110
+benchmark_gt/far26/factory_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+planning/far_core/include/frontier_core.h
+  4c3f30d575a5e5ee 1-411
+benchmark_gt/far26/modern_hospital_leartes_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+planning/recon_planner/scripts/perception.py
+  4c3f30d575a5e5ee 1-600
+planning/airsim360_pythonclient/airsim/__init__.py
+  4c3f30d575a5e5ee 1-5
+planning/airsim360_pythonclient/airsim/types.py
+  4c3f30d575a5e5ee 1-892
+planning/far_core/src/frontier_core.cpp
+  4c3f30d575a5e5ee 1-2
+benchmark_gt/far26/military_airport_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+reconstruction/far/backbone/layer_scale.py
+  4c3f30d575a5e5ee 1-36
+reconstruction/pyproject.toml
+  4c3f30d575a5e5ee 1-6
+reconstruction/far/server.py
+  4c3f30d575a5e5ee 1-407
+planning/recon_planner/scripts/frontier_voxel.py
+  4c3f30d575a5e5ee 1-460
+planning/recon_planner/scripts/scene_gt_publisher.py
+  4c3f30d575a5e5ee 1-77
+scripts/far_params.py
+  4c3f30d575a5e5ee 1-120
+benchmark_gt/far26/miami_beach_gt_official_meta.json
+  4c3f30d575a5e5ee 1-25
+reconstruction/far/backbone/attention.py
+  4c3f30d575a5e5ee 1-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "b508e15bcc7513df68a31cff3b8aacbc9ab7fc1d",
+  "prompts": {
+    "4c3f30d575a5e5ee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "482ca931-0055-4cc3-8a63-8550e0339649",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "zhangyuhang",
+      "messages": [],
+      "total_additions": 20279,
+      "total_deletions": 84,
+      "accepted_lines": 20195,
+      "overriden_lines": 0
+    }
+  }
+}
