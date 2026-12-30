@@ -1,0 +1,23 @@
+README.md
+  fa8b38cf55a9136f 6,161-165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "739d99923deef28de8bc2b19087a889f885e4069",
+  "prompts": {
+    "fa8b38cf55a9136f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e27e8865-6fed-4a19-a289-bb97c56f76e0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "zhangyuhang1",
+      "messages": [],
+      "total_additions": 6,
+      "total_deletions": 5,
+      "accepted_lines": 6,
+      "overriden_lines": 0
+    }
+  }
+}
