@@ -3,7 +3,7 @@
 # Fast Active Reconstruction by Omnidirectional View
 
 [![ICLR 2027](https://img.shields.io/badge/ICLR_2027-%F0%9F%94%A5_Accepted-E3242B?style=flat-square)](https://insta360-research-team.github.io/FAR-Website/)
-[![arXiv](https://img.shields.io/badge/arXiv-Coming_Soon-e05d44?style=flat-square&logo=arxiv&logoColor=white)](#arxiv-coming-soon)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.45434-e05d44?style=flat-square&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.45434)
 [![Project Page](https://img.shields.io/badge/Project_Page-Website-97ca00?style=flat-square&logo=googlechrome&logoColor=white)](https://insta360-research-team.github.io/FAR-Website/)
 [![Hugging Face Model](https://img.shields.io/badge/Hugging_Face-Model-FFD21E?style=flat-square&logo=huggingface&logoColor=171717)](https://huggingface.co/Insta360-Research/FAR_weights)
 [![Hugging Face Dataset](https://img.shields.io/badge/Hugging_Face-Dataset-FFD21E?style=flat-square&logo=huggingface&logoColor=171717)](https://huggingface.co/datasets/Insta360-Research/FAR_simulator)
@@ -158,7 +158,11 @@ docs/                             usage, data and evaluation, architecture
   title     = {Fast Active Reconstruction by Omnidirectional View},
   author    = {Hu, Hao and Lan, Boyang and Yao, Weibo and Zhang, Yuhang and Tang, Xiaolin and Li, Jason and Jiang, Lai and Qi, Lu},
   booktitle = {International Conference on Learning Representations},
-  year      = {2027}
+  year      = {2027},
+  eprint    = {2612.45434},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url       = {https://arxiv.org/abs/2612.45434}
 }
 ```
 
@@ -166,6 +170,3 @@ docs/                             usage, data and evaluation, architecture
 
 The planner and bridge (`planning/`, `scripts/`, `configs/`, `docker/`) are under the MIT License in [`LICENSE`](LICENSE), Copyright (c) 2026 Insta360. `reconstruction/` derives from VGGT-Ω and is under the FAIR Noncommercial Research License in [`reconstruction/LICENSE`](reconstruction/LICENSE); Meta-derived backbone files also carry DINOv3 terms, listed in [`reconstruction/THIRD_PARTY_NOTICES.md`](reconstruction/THIRD_PARTY_NOTICES.md). The vendored simulator Python client keeps its own MIT licence. Ground-truth clouds in `benchmark_gt/` and the separately distributed scene packages are not covered by the MIT licence; the scene packages are released separately under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0). [`NOTICE`](NOTICE) states the split per directory.
 
-<a id="arxiv-coming-soon"></a>
-
-> **arXiv:** coming soon. The link above will point to the paper once it is posted.
